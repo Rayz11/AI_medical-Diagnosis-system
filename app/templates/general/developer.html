@@ -1,0 +1,397 @@
+{% extends "index.html" %}
+{% block title %}Developer - AI Medical Diagnosis System{% endblock %}
+
+{% block content %}
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .developer-container {
+        max-width: 1100px;
+        margin: 60px auto;
+        padding: 0 20px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+    }
+
+    .developer-header {
+        text-align: center;
+        padding: 60px 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .developer-header::before {
+        content: '';
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        top: -50px;
+        right: -50px;
+    }
+
+    .developer-header::after {
+        content: '';
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        bottom: -30px;
+        left: -30px;
+    }
+
+    .header-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .developer-header h1 {
+        color: white;
+        margin-bottom: 15px;
+        font-size: 2.8em;
+        font-weight: 700;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .developer-header p {
+        color: rgba(255, 255, 255, 0.95);
+        font-size: 1.2em;
+        margin-bottom: 10px;
+        font-weight: 300;
+    }
+
+    .developer-icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-15px); }
+    }
+
+    .portfolio-link {
+        display: inline-block;
+        margin-top: 25px;
+        padding: 16px 45px;
+        background: rgba(255, 255, 255, 0.95);
+        color: #667eea;
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1.1em;
+        transition: all 0.4s ease;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        border: 2px solid transparent;
+    }
+
+    .portfolio-link:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 35px rgba(255, 255, 255, 0.4);
+        color: #667eea;
+        text-decoration: none;
+        background: white;
+    }
+
+    .developer-info {
+        padding: 50px 40px;
+        background: white;
+    }
+
+    .developer-info h2 {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 35px;
+        font-size: 1.8em;
+        font-weight: 700;
+    }
+
+    .info-item {
+        margin-bottom: 30px;
+        padding: 25px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+        border-radius: 12px;
+        border-left: 5px solid #667eea;
+        transition: all 0.3s ease;
+    }
+
+    .info-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+    }
+
+    .info-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-label {
+        color: #667eea;
+        font-weight: 700;
+        font-size: 1.15em;
+        margin-bottom: 10px;
+    }
+
+    .info-text {
+        color: #2c3e50;
+        font-size: 0.98em;
+        line-height: 1.8;
+        font-weight: 500;
+    }
+
+    .skills-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .skill-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 12px 18px;
+        border-radius: 25px;
+        color: white;
+        font-weight: 600;
+        text-align: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        font-size: 0.95em;
+    }
+
+    .skill-badge:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+    }
+
+    .social-links {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 35px;
+        flex-wrap: wrap;
+    }
+
+    .social-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 50%;
+        text-decoration: none;
+        font-size: 1.4em;
+        transition: all 0.4s ease;
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.35);
+    }
+
+    .social-link:hover {
+        transform: translateY(-8px) scale(1.1);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    }
+
+    .cta-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        margin: 50px 40px 40px 40px;
+        padding: 40px;
+        border-radius: 15px;
+        color: white;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .cta-section h3 {
+        color: white;
+        font-size: 1.8em;
+        margin-bottom: 15px;
+        font-weight: 700;
+    }
+
+    .cta-section p {
+        color: rgba(255, 255, 255, 0.95);
+        font-size: 1.05em;
+        line-height: 1.7;
+        margin-bottom: 20px;
+        font-weight: 500;
+    }
+
+    .cta-link {
+        display: inline-block;
+        padding: 14px 40px;
+        background: white;
+        color: #667eea;
+        text-decoration: none;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1em;
+        transition: all 0.3s ease;
+        margin-top: 15px;
+    }
+
+    .cta-link:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        color: #667eea;
+    }
+
+    @media (max-width: 768px) {
+        .developer-container {
+            margin: 30px auto;
+        }
+
+        .developer-header {
+            padding: 40px 20px;
+        }
+
+        .developer-header h1 {
+            font-size: 2em;
+        }
+
+        .developer-header p {
+            font-size: 1em;
+        }
+
+        .developer-icon {
+            font-size: 60px;
+        }
+
+        .developer-info {
+            padding: 30px 20px;
+        }
+
+        .skills-grid {
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 12px;
+        }
+
+        .skill-badge {
+            padding: 10px 12px;
+            font-size: 0.85em;
+        }
+
+        .social-link {
+            width: 50px;
+            height: 50px;
+            font-size: 1.2em;
+        }
+
+        .cta-section {
+            margin: 30px 20px 20px 20px;
+            padding: 30px 20px;
+        }
+    }
+</style>
+
+<div class="developer-container">
+    <!-- Header Section -->
+    <div class="developer-header">
+        <div class="header-content">
+            <div class="developer-icon">
+                <i class="fas fa-code"></i>
+            </div>
+            <h1>Meet the Developer</h1>
+            <p>Full-Stack Developer & AI/ML Specialist</p>
+            <p style="font-size: 1em; margin-top: 10px;">Creating intelligent healthcare solutions</p>
+            
+            <a href="https://portfolio-eleb.onrender.com/" target="_blank" class="portfolio-link">
+                <i class="fas fa-external-link-alt"></i> Explore Portfolio
+            </a>
+        </div>
+    </div>
+
+    <!-- Developer Information -->
+    <div class="developer-info">
+        <h2><i class="fas fa-user-circle"></i>About Me</h2>
+        
+        <div class="info-item">
+            <div class="info-label">Who I Am</div>
+            <div class="info-text">
+                A passionate full-stack developer specializing in AI-powered healthcare solutions. 
+                I build intelligent systems that make a difference in people's lives through technology.
+            </div>
+        </div>
+
+        <div class="info-item">
+            <div class="info-label">What I Build</div>
+            <div class="info-text">
+                I specialize in creating comprehensive healthcare applications using modern technologies. 
+                From database design to machine learning models, I develop end-to-end solutions with 
+                beautiful, intuitive user interfaces.
+            </div>
+        </div>
+
+        <div class="info-item">
+            <div class="info-label">My Expertise</div>
+            <div class="skills-grid">
+                <div class="skill-badge">Python</div>
+                <div class="skill-badge">Flask</div>
+                <div class="skill-badge">SQLAlchemy</div>
+                <div class="skill-badge">Machine Learning</div>
+                <div class="skill-badge">HTML/CSS</div>
+                <div class="skill-badge">JavaScript</div>
+                <div class="skill-badge">SQL Databases</div>
+                <div class="skill-badge">AI Systems</div>
+                <div class="skill-badge">Web Design</div>
+                <div class="skill-badge">Full-Stack Dev</div>
+                <div class="skill-badge">Docker</div>
+                <div class="skill-badge">REST APIs</div>
+            </div>
+        </div>
+
+        <div class="info-item">
+            <div class="info-label">This Project</div>
+            <div class="info-text">
+                The AI Medical Diagnosis System showcases my ability to integrate machine learning with 
+                web applications. It features user authentication, role-based access control, medical data 
+                analysis, and predictive diagnostics - all wrapped in a responsive, user-friendly interface.
+            </div>
+        </div>
+
+        <div class="info-item">
+            <div class="info-label">🔗 Portfolio</div>
+            <div class="info-text">
+                Visit my portfolio to see more projects, case studies, and my professional background:
+                <br><br>
+                <a href="https://portfolio-eleb.onrender.com/" target="_blank" style="color: #667eea; font-weight: 700; text-decoration: none;">
+                    https://portfolio-eleb.onrender.com/ ↗
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Social Links -->
+    <div style="text-align: center; padding: 0 40px;">
+        <p style="color: #2c3e50; margin-bottom: 20px; font-size: 1.05em; font-weight: 600;">
+            <i class="fas fa-link"></i> Connect with me
+        </p>
+        <div class="social-links">
+            <a href="https://portfolio-eleb.onrender.com/" target="_blank" class="social-link" title="Portfolio Website">
+                <i class="fas fa-globe"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="cta-section">
+        <h3><i class="fas fa-lightbulb"></i> Let's Create Something Amazing</h3>
+        <p>Whether you're interested in healthcare technology, AI solutions, or need a talented developer for your project, I'd love to hear from you!</p>
+        <a href="https://portfolio-eleb.onrender.com/" target="_blank" class="cta-link">
+            <i class="fas fa-arrow-right"></i> View My Portfolio
+        </a>
+    </div>
+</div>
+
+{% endblock %}

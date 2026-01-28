@@ -1,0 +1,342 @@
+{% extends "admin/admin.html" %}
+
+{% block title %}View Doctors - Admin Panel{% endblock %}
+
+{% block admin %}
+<div class="doctors-container">
+    <div class="doctors-header">
+        <h2><i class="fas fa-user-doctor"></i> Manage Doctors</h2>
+        <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Add New Doctor
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'error' else 'warning' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if doctors %}
+    <div class="table-responsive">
+        <table class="doctors-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Specialty</th>
+                    <th>Contact</th>
+                    <th>Day</th>
+                    <th>Time In</th>
+                    <th>Time Out</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doctor in doctors %}
+                <tr>
+                    <td data-label="ID">{{ doctor.id }}</td>
+                    <td data-label="Name"><strong>{{ doctor.full_names }}</strong></td>
+                    <td data-label="Email">{{ doctor.email }}</td>
+                    <td data-label="Specialty"><span class="badge badge-specialty">{{ doctor.specialty }}</span></td>
+                    <td data-label="Contact">{{ doctor.contact or 'N/A' }}</td>
+                    <td data-label="Day">{{ doctor.day }}</td>
+                    <td data-label="Time In">{{ doctor.time_in }}</td>
+                    <td data-label="Time Out">{{ doctor.time_out }}</td>
+                    <td data-label="Actions">
+                        <div class="action-buttons">
+                            <a href="{{ url_for('admin.edit_doctor', id=doctor.id) }}" class="btn btn-edit" title="Edit Doctor">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <form method="POST" action="{{ url_for('admin.delete_doctor', id=doctor.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to deactivate this doctor?');">
+                                <button type="submit" class="btn btn-delete" title="Deactivate Doctor">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-actions">
+        <button class="btn btn-print" onclick="window.print()">
+            <i class="fas fa-print"></i> Print Records
+        </button>
+        <span class="record-count">Total Doctors: <strong>{{ doctors|length }}</strong></span>
+    </div>
+    {% else %}
+    <div class="no-data">
+        <i class="fas fa-folder-open"></i>
+        <p>No doctors found in the system</p>
+        <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Add First Doctor
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.doctors-container {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.doctors-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #ecf0f1;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.doctors-header h2 {
+    color: #2c3e50;
+    margin: 0;
+    font-size: 28px;
+}
+
+.btn-success {
+    background: #27ae60;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+.btn-success:hover {
+    background: #229954;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+}
+
+.alert {
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    border: none;
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.alert-danger {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.doctors-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.doctors-table thead {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.doctors-table th {
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    border: none;
+}
+
+.doctors-table td {
+    padding: 15px;
+    border-bottom: 1px solid #ecf0f1;
+    color: #2c3e50;
+}
+
+.doctors-table tbody tr {
+    transition: background-color 0.3s;
+}
+
+.doctors-table tbody tr:hover {
+    background-color: #f5f5f5;
+}
+
+.badge-specialty {
+    background: #3498db;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-edit,
+.btn-delete {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    transition: all 0.3s;
+    color: white;
+}
+
+.btn-edit {
+    background: #3498db;
+}
+
+.btn-edit:hover {
+    background: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+}
+
+.btn-delete {
+    background: #e74c3c;
+}
+
+.btn-delete:hover {
+    background: #c0392b;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 8px rgba(231, 76, 60, 0.3);
+}
+
+.btn-print {
+    background: #16a085;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+}
+
+.btn-print:hover {
+    background: #138d75;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(22, 160, 133, 0.3);
+}
+
+.table-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    border-top: 1px solid #ecf0f1;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.record-count {
+    color: #7f8c8d;
+    font-weight: 600;
+}
+
+.no-data {
+    text-align: center;
+    padding: 60px 20px;
+    color: #7f8c8d;
+}
+
+.no-data i {
+    font-size: 48px;
+    color: #bdc3c7;
+    margin-bottom: 15px;
+}
+
+.no-data p {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .doctors-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .doctors-header h2 {
+        width: 100%;
+    }
+
+    .doctors-header .btn-success {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .doctors-table {
+        font-size: 12px;
+    }
+
+    .doctors-table th,
+    .doctors-table td {
+        padding: 10px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .btn-edit,
+    .btn-delete {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .table-actions {
+        flex-direction: column;
+    }
+
+    .btn-print {
+        width: 100%;
+        justify-content: center;
+    }
+
+    @media print {
+        .action-buttons,
+        .table-actions,
+        .doctors-header {
+            display: none;
+        }
+    }
+}
+</style>
+
+{% endblock %}

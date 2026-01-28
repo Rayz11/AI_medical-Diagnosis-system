@@ -1,0 +1,310 @@
+{% extends "admin/admin.html" %}
+{% block title %}Edit Doctor - Admin Panel{% endblock %}
+
+{% block admin %}
+<div class="form-container" style="max-width: 700px; margin: 0 auto;">
+    <div class="form-header">
+        <h2><i class="fas fa-user-doctor"></i> Edit Doctor Information</h2>
+        <p>Update doctor details and availability</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'error' else 'warning' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" class="admin-form" style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        
+        <div class="form-section">
+            <h4><i class="fas fa-info-circle"></i> Personal Information</h4>
+            
+            <div class="form-group">
+                <label for="username"><strong>Username</strong></label>
+                <input type="text" id="username" value="{{ doctor.username }}" class="form-control" disabled>
+                <small class="form-text text-muted">Username cannot be changed</small>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="full_names"><strong>Full Names</strong> <span class="required">*</span></label>
+                    <input type="text" id="full_names" name="full_names" class="form-control" required value="{{ doctor.full_names }}">
+                </div>
+                <div class="form-group">
+                    <label for="age"><strong>Age</strong></label>
+                    <input type="number" id="age" name="age" class="form-control" value="{{ doctor.age or '' }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h4><i class="fas fa-envelope"></i> Contact Information</h4>
+            
+            <div class="form-group">
+                <label for="email"><strong>Email</strong></label>
+                <input type="email" id="email" value="{{ doctor.email }}" class="form-control" disabled>
+                <small class="form-text text-muted">Email cannot be changed</small>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="contact"><strong>Phone Number</strong></label>
+                    <input type="tel" id="contact" name="contact" class="form-control" value="{{ doctor.contact or '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="national_id"><strong>National ID</strong></label>
+                    <input type="text" id="national_id" value="{{ doctor.national_id or '' }}" class="form-control" disabled>
+                    <small class="form-text text-muted">National ID cannot be changed</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h4><i class="fas fa-stethoscope"></i> Professional Information</h4>
+            
+            <div class="form-group">
+                <label for="specialty"><strong>Specialty</strong> <span class="required">*</span></label>
+                <select id="specialty" name="specialty" class="form-control" required>
+                    <option value="Cardiology" {% if doctor.specialty == 'Cardiology' %}selected{% endif %}>Cardiology</option>
+                    <option value="Neurology" {% if doctor.specialty == 'Neurology' %}selected{% endif %}>Neurology</option>
+                    <option value="Pediatrics" {% if doctor.specialty == 'Pediatrics' %}selected{% endif %}>Pediatrics</option>
+                    <option value="General Medicine" {% if doctor.specialty == 'General Medicine' %}selected{% endif %}>General Medicine</option>
+                    <option value="Surgery" {% if doctor.specialty == 'Surgery' %}selected{% endif %}>Surgery</option>
+                    <option value="Dentistry" {% if doctor.specialty == 'Dentistry' %}selected{% endif %}>Dentistry</option>
+                    <option value="Ophthalmology" {% if doctor.specialty == 'Ophthalmology' %}selected{% endif %}>Ophthalmology</option>
+                    <option value="Dermatology" {% if doctor.specialty == 'Dermatology' %}selected{% endif %}>Dermatology</option>
+                    <option value="Orthopedics" {% if doctor.specialty == 'Orthopedics' %}selected{% endif %}>Orthopedics</option>
+                    <option value="Psychiatry" {% if doctor.specialty == 'Psychiatry' %}selected{% endif %}>Psychiatry</option>
+                    <option value="Other" {% if doctor.specialty == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="day"><strong>Available Day</strong></label>
+                    <select id="day" name="day" class="form-control">
+                        <option value="Monday" {% if doctor.day == 'Monday' %}selected{% endif %}>Monday</option>
+                        <option value="Tuesday" {% if doctor.day == 'Tuesday' %}selected{% endif %}>Tuesday</option>
+                        <option value="Wednesday" {% if doctor.day == 'Wednesday' %}selected{% endif %}>Wednesday</option>
+                        <option value="Thursday" {% if doctor.day == 'Thursday' %}selected{% endif %}>Thursday</option>
+                        <option value="Friday" {% if doctor.day == 'Friday' %}selected{% endif %}>Friday</option>
+                        <option value="Saturday" {% if doctor.day == 'Saturday' %}selected{% endif %}>Saturday</option>
+                        <option value="Sunday" {% if doctor.day == 'Sunday' %}selected{% endif %}>Sunday</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="time_in"><strong>Time In</strong></label>
+                    <input type="time" id="time_in" name="time_in" class="form-control" value="{{ doctor.time_in or '09:00' }}">
+                </div>
+                <div class="form-group">
+                    <label for="time_out"><strong>Time Out</strong></label>
+                    <input type="time" id="time_out" name="time_out" class="form-control" value="{{ doctor.time_out or '17:00' }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h4><i class="fas fa-lock"></i> Password (Leave blank to keep current password)</h4>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password"><strong>New Password</strong></label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Enter new password (optional)">
+                </div>
+                <div class="form-group">
+                    <label for="password_confirm"><strong>Confirm Password</strong></label>
+                    <input type="password" id="password_confirm" name="password_confirm" class="form-control" placeholder="Confirm password">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success btn-lg">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+            <a href="{{ url_for('admin.ViewDoc') }}" class="btn btn-secondary btn-lg">
+                <i class="fas fa-arrow-left"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+.form-container {
+    padding: 20px 0;
+}
+
+.form-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.form-header h2 {
+    margin: 0 0 10px 0;
+    font-size: 28px;
+}
+
+.form-header p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+.form-section {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.form-section h4 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.form-section:last-of-type {
+    border-bottom: none;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #2c3e50;
+    font-weight: 500;
+}
+
+.required {
+    color: #e74c3c;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 5px;
+    font-size: 14px;
+    transition: border-color 0.3s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.form-control:disabled {
+    background-color: #f5f5f5;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.form-text {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    color: #7f8c8d;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    justify-content: center;
+}
+
+.btn-lg {
+    padding: 12px 30px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-success {
+    background: #27ae60;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #229954;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+}
+
+.btn-secondary {
+    background: #95a5a6;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #7f8c8d;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(149, 165, 166, 0.3);
+}
+
+.alert {
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    border: none;
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.alert-danger {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.alert-warning {
+    background: #fff3cd;
+    color: #856404;
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .btn-lg {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+{% endblock %}

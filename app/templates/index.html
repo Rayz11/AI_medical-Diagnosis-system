@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>{% block title %}HealthCareAI.org{% endblock %}</title>
+   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=medical_services" />
+   <!-- Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+        <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons (optional) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+   
+   <style>
+      * {
+         margin: 0;
+         padding: 0;
+         box-sizing: border-box;
+      }
+      
+      body {
+         height: 100%;
+         min-height: 100vh;
+      }
+      
+      .container {
+         background-image: url("{{ url_for('static', filename='img/icons/login2.jpg') }}");
+         background-size: cover;
+         background-position: center;
+         background-repeat: no-repeat;
+         min-height: 100vh;
+         width: 100%;
+         display: flex;
+         flex-direction: column;
+         background-color: #ede6d6;
+      }
+
+      /* Progress Bar Overlay */
+   .progress-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+   }
+
+   .progress-overlay.active {
+      display: flex;
+   }
+
+   .progress-container {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+   }
+
+   .progress-icon {
+      font-size: 60px;
+      margin-bottom: 20px;
+      animation: pulse 1.5s ease-in-out infinite;
+   }
+
+   @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+   }
+
+   .progress-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 10px;
+   }
+
+   .progress-subtitle {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 30px;
+   }
+
+   .progress-bar-wrapper {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 15px;
+      position: relative;
+   }
+
+   .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4CAF50, #81C784);
+      border-radius: 10px;
+      transition: width 0.3s ease;
+      position: relative;
+      overflow: hidden;
+   }
+
+   .progress-bar-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation: shimmer 1.5s infinite;
+   }
+
+   @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+   }
+
+   .progress-percentage {
+      font-size: 32px;
+      font-weight: bold;
+      color: #4CAF50;
+      margin-bottom: 10px;
+   }
+
+   .progress-status {
+      font-size: 14px;
+      color: #888;
+      font-style: italic;
+   }
+
+   .loading-dots {
+      display: inline-block;
+   }
+
+   .loading-dots span {
+      animation: blink 1.4s infinite;
+      animation-fill-mode: both;
+   }
+
+   .loading-dots span:nth-child(2) {
+      animation-delay: 0.2s;
+   }
+
+   .loading-dots span:nth-child(3) {
+      animation-delay: 0.4s;
+   }
+
+   @keyframes blink {
+      0%, 80%, 100% { opacity: 0; }
+      40% { opacity: 1; }
+   }
+      
+      /* MENUBAR - RESPONSIVE */
+      .menubar {
+         margin-top: 2px;
+         text-align: center;
+         padding: 20px 10px;
+         border: 3px solid black;
+         border-radius: 10px;
+         width: 100%;
+         cursor: pointer;
+      }
+      
+      .menubar:hover {
+         border: 3px solid green;
+      }
+      
+      .menubar a {
+         text-decoration: none;
+         font-size: 10px;
+         color: black;
+         font-weight: bold;
+      }
+      
+      .menubar ul {
+         text-align: center;
+         padding: 20px 10px;
+         list-style: none;
+         display: flex;
+         flex-direction: row;
+         flex-wrap: wrap;
+         justify-content: center;
+         gap: 2rem;
+      }
+      
+      .menubar img {
+         width: 65px;
+         margin-top: -20px;
+      }
+      
+      .menubar .img {
+         position: absolute;
+         left: 0.5%;
+      }
+      
+      .menubar .active {
+         background-color: #ede6d6;
+         padding: 10px;
+         min-width: 100px;
+         border-radius: 10px;
+         border: 2px solid black;
+      }
+      
+      .menubar .active:hover {
+         background-color: transparent;
+         font-size: 13px;
+      }
+      
+      .menubar .rest:hover {
+         background-color: #ede6d6;
+         padding: 10px;
+         font-size: 11px;
+         border-radius: 10px;
+         border: 2px solid black;
+      }
+      
+      /* SLIDE CONTAINER - RESPONSIVE */
+      .slide-container {
+         position: relative;
+         width: 100%;
+         padding: 5px;
+         cursor: pointer;
+         height: 400px;
+         background: transparent;
+         border-radius: 10px;
+         border: 2px solid white;
+         margin: 10px auto;
+      }
+      
+      .slide-container .slides {
+         width: 100%;
+         height: 100%;
+         position: relative;
+         overflow: hidden;
+         border-radius: 10px;
+      }
+      
+      .slide-container .slides img {
+         border-radius: 10px;
+         width: 100%;
+         height: 100%;
+         position: absolute;
+         object-fit: cover;
+      }
+      
+      .slide-container .slides img:not(.active) {
+         top: 0;
+         left: -100%;
+      }
+      
+      span.next, span.prev {
+         position: absolute;
+         top: 50%;
+         transform: translateY(-50%);
+         padding: 10px 14px;
+         color: black;
+         font-size: 24px;
+         font-weight: bold;
+         transition: 0.5s;
+         border-radius: 3px;
+         user-select: none;
+         cursor: pointer;
+         z-index: 1;
+         background: rgba(237, 230, 214, 0.3);
+      }
+      
+      span.next {
+         right: 10px;
+      }
+      
+      span.prev {
+         left: 10px;
+      }
+      
+      span.next:hover, span.prev:hover {
+         background-color: #ede6d6;
+         opacity: 0.8;
+      }
+      
+      /* FLASH CONTAINER - RESPONSIVE */
+      .flash-container {
+         text-align: center;
+         background-color: #28a745;
+         color: white;
+         padding: 15px;
+         width: 90%;
+         max-width: 250px;
+         position: fixed;
+         top: 5%;
+         left: 50%;
+         transform: translateX(-50%);
+         border-radius: 5px;
+         box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+         z-index: 1000;
+      }
+      
+      .flash-container button {
+         background: white;
+         border: none;
+         margin-left: 10px;
+         cursor: pointer;
+         padding: 5px 10px;
+         border-radius: 3px;
+      }
+
+    /* AI DOC MAIN SECTION */
+      .main-sec {
+         background: linear-gradient(135deg, rgba(30, 144, 255, 0.9), rgba(46, 213, 115, 0.9)),
+                     url("{{ url_for('static', filename='img/icons/kidney.jpg') }}");
+         background-size: cover;
+         background-position: center;
+         background-repeat: no-repeat;
+         background-attachment: fixed;
+         min-height: 100vh;
+         width: 100%;
+         padding: 40px 20px;
+         position: relative;
+         overflow: hidden;
+      }
+
+      .main-sec::before {
+         content: '';
+         position: absolute;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                     radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+         pointer-events: none;
+      }
+      
+      /* GLASSMORPHISM CONTAINER */
+      .container2 {
+         max-width: 900px;
+         width: 90%;
+         margin: 50px auto;
+         padding: 0;
+         position: relative;
+         z-index: 1;
+      }
+      
+      .container2 fieldset {
+         background: rgba(255, 255, 255, 0.95);
+         backdrop-filter: blur(20px);
+         border: 2px solid rgba(255, 255, 255, 0.3);
+         border-radius: 30px;
+         padding: 40px 30px;
+         width: 100%;
+         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3),
+                     0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+         transition: all 0.4s ease;
+         position: relative;
+         overflow: hidden;
+      }
+
+      .container2 fieldset::before {
+         content: '';
+         position: absolute;
+         top: -50%;
+         left: -50%;
+         width: 200%;
+         height: 200%;
+         background: linear-gradient(45deg, transparent, rgba(46, 213, 115, 0.1), transparent);
+         transform: rotate(45deg);
+         animation: shimmer 3s infinite;
+      }
+
+      @keyframes shimmer {
+         0%, 100% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+         50% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+      }
+
+      .container2 fieldset:hover {
+         transform: translateY(-5px);
+         box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4),
+                     0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+      }
+
+      .container2 legend {
+         font-size: 28px;
+         font-weight: bold;
+         color: #1e90ff;
+         padding: 0 20px;
+         text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      
+      .container2 p {
+         margin-bottom: 15px;
+         margin-left: 10px;
+         padding-top: 20px;
+         font-size: 16px;
+         color: #333;
+         font-weight: 600;
+         position: relative;
+         z-index: 1;
+      }
+      
+  
+      .container2 input[name=name],
+      .container2 input[name=symptoms],
+      .container2 select,
+      .container2 input[name=email] {
+         width: 100%;
+         max-width: 500px;
+         padding: 15px 20px;
+         border: none;
+         border-bottom: 3px solid #333;
+         outline: none;
+         margin: 10px auto;
+         display: block;
+         background: rgba(240, 248, 255, 0.5);
+         font-size: 16px;
+         color: #333;
+         transition: all 0.3s ease;
+         border-radius: 10px 10px 0 0;
+         position: relative;
+         z-index: 1;
+      }
+
+      .container2 input[name=symptoms]:focus,
+      .container2 input[name=name]:focus {
+         border-bottom: 3px solid #1e90ff;
+         background: rgba(240, 248, 255, 0.9);
+         transform: translateY(-2px);
+         box-shadow: 0 8px 20px rgba(30, 144, 255, 0.2);
+      }
+      
+      .container2 input::placeholder {
+         color: #888;
+         font-weight: 500;
+         font-style: italic;
+      }
+      
+      .container2 button {
+         min-width: 150px;
+         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+         padding: 15px 30px;
+         color: white;
+         font-weight: bold;
+         font-size: 16px;
+         border-radius: 50px;
+         border: none;
+         cursor: pointer;
+         margin: 30px auto;
+         display: block;
+         box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+         transition: all 0.3s ease;
+         position: relative;
+         overflow: hidden;
+         z-index: 1;
+      }
+
+      .container2 button::before {
+         content: '';
+         position: absolute;
+         top: 50%;
+         left: 50%;
+         width: 0;
+         height: 0;
+         border-radius: 50%;
+         background: rgba(255, 255, 255, 0.3);
+         transform: translate(-50%, -50%);
+         transition: width 0.6s, height 0.6s;
+      }
+
+      .container2 button:hover::before {
+         width: 300px;
+         height: 300px;
+      }
+      
+      .container2 button:hover {
+         transform: translateY(-3px) scale(1.05);
+         box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+      }
+
+      .container2 button:active {
+         transform: translateY(-1px) scale(1.02);
+      }
+      
+      /* ANIMATED HEADING */
+      .p {
+         text-align: center;
+         margin: 50px auto 30px;
+         position: relative;
+         z-index: 1;
+      }
+      
+      .p p {
+         font-family: 'Georgia', serif;
+         font-size: 42px;
+         font-weight: bold;
+         background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+         -webkit-background-clip: text;
+         -webkit-text-fill-color: transparent;
+         background-clip: text;
+         text-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+         animation: gradient-shift 3s ease infinite;
+         background-size: 200% 200%;
+      }
+
+      @keyframes gradient-shift {
+         0%, 100% { background-position: 0% 50%; }
+         50% { background-position: 100% 50%; }
+      }
+      
+     
+      .results {
+         display: flex;
+         flex-wrap: wrap;
+         justify-content: center;
+         gap: 15px;
+         background: linear-gradient(135deg, rgba(30, 144, 255, 0.9), rgba(46, 213, 115, 0.9)),
+                     url("{{ url_for('static', filename='img/icons/kidney.jpg') }}");
+         margin: 40px auto;
+         padding: 20px;
+         max-width: 900px;
+         position: relative;
+         z-index: 1;
+      }
+      
+      .results button {
+         border-radius: 15px;
+         background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+         min-width: 140px;
+         padding: 15px 25px;
+         border: none;
+         font-weight: bold;
+         font-size: 15px;
+         color: white;
+         cursor: pointer;
+         box-shadow: 0 8px 25px rgba(17, 153, 142, 0.4);
+         transition: all 0.3s ease;
+         position: relative;
+         overflow: hidden;
+      }
+
+      .results button::after {
+         content: '';
+         position: absolute;
+         top: 50%;
+         left: 50%;
+         width: 0;
+         height: 0;
+         border-radius: 50%;
+         background: rgba(255, 255, 255, 0.4);
+         transform: translate(-50%, -50%);
+         transition: width 0.5s, height 0.5s;
+      }
+
+      .results button:hover::after {
+         width: 250px;
+         height: 250px;
+      }
+
+      .results button:hover {
+         transform: translateY(-5px) scale(1.05);
+         box-shadow: 0 12px 35px rgba(17, 153, 142, 0.6);
+      }
+
+      .results button:nth-child(2) {
+         background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+         box-shadow: 0 8px 25px rgba(250, 112, 154, 0.4);
+         color: #000;
+      }
+
+      .results button:nth-child(3) {
+         background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+         box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+         color: #000;
+      }
+
+      .results button:nth-child(4) {
+         background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+         box-shadow: 0 8px 25px rgba(240, 147, 251, 0.4);
+         color: #000;
+      }
+
+      .results button:nth-child(5) {
+         background: linear-gradient(135deg, #ffa751 0%, #ffe259 100%);
+         box-shadow: 0 8px 25px rgba(255, 167, 81, 0.4);
+         color: #000;
+      }
+
+      .results button:nth-child(6) {
+         background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+         box-shadow: 0 8px 25px rgba(168, 237, 234, 0.4);
+         color: #000;
+      }
+      
+      /* ELEGANT POPUP */
+      .popup, .popup1, .popup2, .popup3, .popup4, .popup5 {
+         width: 90%;
+         max-width: 400px;
+         background: linear-gradient(135deg, #ffffff 0%, #f5f7fa 100%);
+         border-radius: 25px;
+         position: fixed;
+         top: 50%;
+         left: 50%;
+         transform: translate(-50%, -50%) scale(0.8);
+         padding: 40px 30px;
+         border: none;
+         box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+         visibility: hidden;
+         opacity: 0;
+         z-index: 2000;
+         transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      }
+
+      .popup::before {
+         content: '';
+         position: absolute;
+         top: -2px;
+         left: -2px;
+         right: -2px;
+         bottom: -2px;
+         background: linear-gradient(135deg, #667eea, #764ba2);
+         border-radius: 25px;
+         z-index: -1;
+      }
+      
+      .open-popup, .open-popup1, .open-popup2, .open-popup3, .open-popup4, .open-popup5 {
+         visibility: visible;
+         opacity: 1;
+         transform: translate(-50%, -50%) scale(1);
+      }
+
+      .popup p, .popup1 p, .popup2 p, .popup3 p, .popup4 p, .popup5 p {
+         color: #333;
+         line-height: 1.8;
+         font-size: 15px;
+      }
+
+      .popup ol, .popup1 ol, .popup2 ol, .popup3 ol, .popup4 ol, .popup5 ol {
+         padding-left: 20px;
+         margin-top: 10px;
+      }
+
+      .popup li, .popup1 li, .popup2 li, .popup3 li, .popup4 li, .popup5 li {
+         margin: 8px 0;
+         color: #555;
+      }
+      
+      .popup button, .popup1 button, .popup2 button, .popup3 button, .popup4 button, .popup5 button {
+         width: auto;
+         min-width: 100px;
+         padding: 12px 30px;
+         border: none;
+         margin-top: 25px;
+         border-radius: 50px;
+         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+         color: white;
+         font-weight: bold;
+         font-size: 15px;
+         cursor: pointer;
+         box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+         transition: all 0.3s ease;
+      }
+
+      .popup button:hover {
+         transform: translateY(-3px);
+         box-shadow: 0 12px 30px rgba(102, 126, 234, 0.6);
+      }
+      
+      /* PRINT BUTTON  */
+      .print {
+         text-align: center;
+         margin: 40px auto;
+         position: relative;
+         z-index: 1;
+      }
+
+      .print p {
+         display: flex;
+         gap: 15px;
+         justify-content: center;
+         flex-wrap: wrap;
+      }
+      
+      .print button {
+         border-radius: 50px;
+         width: auto;
+         min-width: 150px;
+         padding: 18px 35px;
+         color: white;
+         font-size: 16px;
+         font-weight: bold;
+         background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+         border: none;
+         cursor: pointer;
+         margin: 10px;
+         box-shadow: 0 10px 30px rgba(240, 147, 251, 0.4);
+         transition: all 0.3s ease;
+         position: relative;
+         overflow: hidden;
+      }
+
+      .print button::before {
+         content: '✓';
+         position: absolute;
+         top: 50%;
+         left: 20px;
+         transform: translateY(-50%) scale(0);
+         font-size: 20px;
+         transition: all 0.3s ease;
+      }
+
+      .print button:hover::before {
+         transform: translateY(-50%) scale(1);
+      }
+
+      .print button:hover {
+         transform: translateY(-5px) scale(1.05);
+         box-shadow: 0 15px 40px rgba(240, 147, 251, 0.6);
+         padding-left: 45px;
+      }
+
+      /* OVERLAY FOR POPUPS */
+      .popup-overlay {
+         position: fixed;
+         top: 0;
+         left: 0;
+         width: 100%;
+         height: 100%;
+         background: rgba(0, 0, 0, 0.7);
+         backdrop-filter: blur(5px);
+         z-index: 1999;
+         display: none;
+      }
+
+      .popup-overlay.active {
+         display: block;
+      }
+
+      /* RESPONSIVE DESIGN */
+      @media (max-width: 768px) {
+         .p p {
+            font-size: 32px;
+         }
+
+         .container2 fieldset {
+            padding: 30px 20px;
+         }
+
+         .results button {
+            min-width: 120px;
+            padding: 12px 20px;
+         }
+
+         .popup, .popup1, .popup2, .popup3, .popup4, .popup5 {
+            max-width: 90%;
+            padding: 30px 20px;
+         }
+      }
+
+      @media (max-width: 480px) {
+         .p p {
+            font-size: 28px;
+         }
+
+         .container2 legend {
+            font-size: 22px;
+         }
+
+         .results {
+            flex-direction: column;
+            align-items: center;
+         }
+
+         .results button {
+            width: 100%;
+            max-width: 250px;
+         }
+      }
+
+      /* DOC ASSISTANT - RESPONSIVE */
+      .container3 {
+         background-image: url("{{ url_for('static', filename='img/icons/kidney.jpg') }}");
+         background-size: cover;
+         background-position: center;
+         background-repeat: no-repeat;
+         min-height: 100vh;
+         padding: 20px;
+      }
+      
+      .selection {
+         text-align: center;
+         margin: 30px auto;
+      }
+      
+      .selection p {
+         font-size: clamp(30px, 5vw, 50px);
+         font-weight: bold;
+         font-family: Verdana, Geneva, Tahoma, sans-serif;
+      }
+      
+      .buttons2 {
+         display: flex;
+         flex-direction: column;
+         gap: 15px;
+         max-width: 300px;
+         margin: 30px auto;
+         padding: 20px;
+      }
+      
+      .buttons2 button {
+         width: 100%;
+         height: auto;
+         padding: 15px;
+         border-radius: 10px;
+         border: 3px solid white;
+         cursor: pointer;
+      }
+      
+      .buttons2 .btn1, .buttons2 .btn3, .buttons2 .btn5 {
+         background-color: blue;
+      }
+      
+      .buttons2 .btn2, .buttons2 .btn4 {
+         background-color: green;
+      }
+      
+      .buttons2 button a {
+         text-decoration: none;
+         color: white;
+         font-weight: bold;
+         font-size: 14px;
+      }
+      
+      .buttons2 button:hover {
+         border: 3px solid black;
+      }
+      
+      /* CONTACT/APPOINTMENT - RESPONSIVE */
+      .container4 {
+         background-image: url("{{ url_for('static', filename='img/icons/kidney.jpg') }}");
+         background-size: cover;
+         background-position: center;
+         background-repeat: no-repeat;
+         min-height: 100vh;
+         padding: 20px;
+      }
+      
+      .appointment {
+         max-width: 500px;
+         width: 90%;
+         margin: 50px auto;
+         padding: 20px;
+      }
+      
+      .appointment fieldset {
+         width: 100%;
+         border-radius: 30px;
+         border: 3px solid black;
+         padding: 30px 20px;
+         cursor: pointer;
+      }
+      
+      .appointment p {
+         margin: 20px 0;
+      }
+      
+      .appointment input, .appointment select, .appointment textarea {
+         width: 100%;
+         max-width: 300px;
+         margin: 10px auto;
+         display: block;
+         padding: 10px;
+      }
+      
+      .appointment input[name=name],
+      .appointment input[name=contact],
+      .appointment input[name=email] {
+         text-align: center;
+         border-top: 0;
+         border-left: 0;
+         border-right: 0;
+         border-bottom: 2px solid #000;
+         outline: none;
+         background: transparent;
+      }
+      
+      .appointment select {
+         background: transparent;
+         border: 2px solid black;
+         outline: none;
+         border-radius: 10px;
+      }
+      
+      .appointment textarea {
+         background: transparent;
+         border: 2px solid #000;
+         font-weight: bold;
+         font-size: 16px;
+         resize: vertical;
+         min-height: 100px;
+      }
+      
+      .appointment input[type=submit] {
+         border: 2px solid black;
+         border-radius: 20px;
+         padding: 10px 20px;
+         color: black;
+         font-weight: bolder;
+         background-color: red;
+         cursor: pointer;
+      }
+      
+      .appointment input[type=submit]:hover {
+         background-color: green;
+         border: 2px solid white;
+      }
+      
+      /* LOCATIONS - RESPONSIVE */
+      .container6 {
+         display: flex;
+         flex-wrap: wrap;
+         gap: 1rem;
+         padding: 20px;
+         justify-content: center;
+      }
+      
+      .container6 .card1, .container6 .card2, .container6 .card3, .container6 .card4 {
+         flex: 1 1 300px;
+         max-width: 400px;
+      }
+      
+      .container6 img {
+         width: 100%;
+         height: auto;
+         min-height: 200px;
+         max-height: 300px;
+         object-fit: cover;
+         border-radius: 20px;
+         padding: 5px;
+         border: 5px solid black;
+      }
+      
+      .container6 p {
+         background-color: cyan;
+         border-radius: 20px;
+         padding: 10px;
+         margin-top: 10px;
+         border: 2px solid black;
+         cursor: pointer;
+      }
+      
+      .intro, .doctors {
+         text-align: center;
+         padding: 20px;
+         margin: 20px 0;
+      }
+      
+      .intro h1, .doctors h1 {
+         font-size: clamp(30px, 5vw, 50px);
+      }
+      
+      .intro p, .doctors p {
+         font-size: clamp(16px, 2.5vw, 20px);
+         font-weight: bolder;
+         margin: 20px 0;
+      }
+      
+      .outro {
+         display: flex;
+         flex-wrap: wrap;
+         gap: 1rem;
+         padding: 20px;
+         justify-content: center;
+      }
+      
+      .outro .card1, .outro .card2, .outro .card3, .outro .card4 {
+         flex: 1 1 300px;
+         max-width: 400px;
+      }
+      
+      .outro img {
+         width: 100%;
+         height: auto;
+         min-height: 200px;
+         max-height: 300px;
+         object-fit: cover;
+         border-radius: 20px;
+         padding: 5px;
+         border: 5px solid black;
+      }
+      
+      /* DEVELOPER SECTION - RESPONSIVE */
+      .container7 {
+         background-color: rgb(40, 40, 71);
+         min-height: 100vh;
+         padding-bottom: 50px;
+      }
+      
+      .back {
+         padding: 20px;
+         text-align: center;
+         background-color: black;
+      }
+      
+      .back button {
+         background-color: green;
+         width: auto;
+         min-width: 80px;
+         padding: 10px 20px;
+         border-radius: 10px;
+         border: 2px solid white;
+         cursor: pointer;
+      }
+      
+      .back button:hover {
+         background-color: red;
+         color: black;
+         border: 2px solid rgb(29, 29, 44);
+      }
+      
+      .back button a {
+         color: white;
+         text-decoration: none;
+         font-size: 16px;
+      }
+      
+      .about {
+         margin: 50px 20px;
+         color: white;
+         font-size: clamp(16px, 2.5vw, 20px);
+      }
+      
+      .dev-info {
+         display: flex;
+         flex-direction: column;
+         gap: 2rem;
+         color: white;
+         font-family: cursive;
+         padding: 20px;
+         align-items: center;
+      }
+      
+      .dev-info img {
+         width: 100%;
+         max-width: 500px;
+         height: auto;
+         border-radius: 50px;
+         cursor: pointer;
+         animation: floatAnimation 3s ease-in-out infinite;
+      }
+      
+      @keyframes floatAnimation {
+         0%, 100% { transform: translateY(0); }
+         50% { transform: translateY(20px); }
+      }
+      
+      /* HELP SECTION - RESPONSIVE */
+      .container8 {
+         background-image: url("{{ url_for('static', filename='img/icons/login2.jpg') }}");
+         background-size: cover;
+         background-position: center;
+         background-repeat: no-repeat;
+         min-height: 100vh;
+         padding: 20px;
+         font-family: cursive;
+         font-size: 18px;
+      }
+      
+      .probs {
+         margin: 20px;
+         text-align: center;
+      }
+      
+      .help-form {
+         width: 90%;
+         max-width: 500px;
+         margin: 0 auto;
+         padding: 10px;
+      }
+      
+      .help-form fieldset {
+         padding: 20px;
+         border-radius: 10px;
+         border: 3px solid black;
+      }
+      
+      .help-form form {
+         margin: 10px;
+         display: flex;
+         flex-direction: column;
+      }
+      
+      .help-form input, .help-form textarea {
+         width: 100%;
+         max-width: 300px;
+         margin: 10px auto;
+         padding: 10px;
+      }
+      
+      .help-form input[type=text],
+      .help-form input[type=email],
+      .help-form input[type=tel] {
+         border-top: 0;
+         border-left: 0;
+         border-right: 0;
+         border-bottom: 2px solid black;
+         background: transparent;
+         outline: none;
+      }
+      
+      .help-form textarea {
+         border-top: 0;
+         border-left: 0;
+         border-right: 0;
+         border-bottom: 2px solid black;
+         background: transparent;
+         outline: none;
+         min-height: 100px;
+         resize: vertical;
+      }
+      
+      .help-form input[type=submit],
+      .help-form input[type=reset] {
+         width: 100px;
+         padding: 10px;
+         border-radius: 10px;
+         font-weight: bolder;
+         cursor: pointer;
+         margin: 10px auto;
+      }
+      
+      .help-form input[type=submit] {
+         background-color: green;
+         border: 3px solid black;
+      }
+      
+      .help-form input[type=reset] {
+         background-color: red;
+         color: white;
+         border: 3px solid white;
+      }
+      
+      /* LOGIN & SIGNUP - RESPONSIVE */
+      .login-cont, .signup-cont {
+         background-image: url("{{ url_for('static', filename='img/icons/login2.jpg') }}");
+         background-size: cover;
+         background-position: center;
+         background-repeat: no-repeat;
+         min-height: 100vh;
+         padding: 20px;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+      }
+      
+      .login, .signup {
+         width: 90%;
+         max-width: 450px;
+         padding: 20px;
+         margin: 20px auto;
+      }
+      
+      .login img, .signup img {
+         width: 80px;
+         max-width: 23%;
+         border-radius: 50px;
+         padding: 5px;
+         background-color: white;
+         border: 2px solid black;
+         display: block;
+         margin: 0 auto 20px;
+      }
+      
+      .login fieldset, .signup fieldset {
+         border: 3px solid black;
+         border-radius: 10px;
+         padding: 20px;
+      }
+      
+      .login form, .signup form {
+         display: flex;
+         flex-direction: column;
+         gap: 15px;
+      }
+      
+      .login input, .signup input {
+         width: 100%;
+         max-width: 300px;
+         padding: 10px;
+         margin: 0 auto;
+      }
+      
+      .login input[type=text],
+      .login input[type=email],
+      .login input[type=password],
+      .signup input[type=text],
+      .signup input[type=email],
+      .signup input[type=password],
+      .signup input[type=tel] {
+         border-top: 0;
+         border-left: 0;
+         border-right: 0;
+         border-bottom: 2px solid black;
+         background: transparent;
+         outline: none;
+         font-size: 15px;
+         font-weight: bold;
+      }
+      
+      .login input[type=submit], .signup input[type=submit] {
+         width: 100px;
+         padding: 10px;
+         border-radius: 20px;
+         border: 2px solid white;
+         background-color: green;
+         cursor: pointer;
+         color: white;
+         font-size: 15px;
+         font-weight: bolder;
+         margin: 20px auto 0;
+      }
+      
+      .login input[type=submit]:hover, .signup input[type=submit]:hover {
+         border: 2px solid black;
+         background-color: red;
+         color: black;
+      }
+      
+      /* LOADER - RESPONSIVE */
+      .loader {
+         position: fixed;
+         top: 50%;
+         left: 50%;
+         transform: translate(-50%, -50%);
+         display: flex;
+         align-items: center;
+         flex-direction: column;
+         gap: 5px;
+      }
+      
+      .loading-text {
+         color: black;
+         font-size: clamp(12px, 2vw, 14pt);
+         font-weight: 600;
+      }
+      
+      .loading-bar-background {
+         width: 90%;
+         max-width: 200px;
+         height: 30px;
+         background-color: #212121;
+         box-shadow: #0c0c0c -2px 2px 4px 0px inset;
+         border-radius: 15px;
+         padding: 5px;
+      }
+      
+      .loading-bar {
+         height: 20px;
+         width: 0%;
+         background: linear-gradient(0deg, rgba(222, 74, 15, 1) 0%, rgba(249, 199, 79, 1) 100%);
+         border-radius: 10px;
+         animation: loading 4s ease-out infinite;
+      }
+      
+      @keyframes loading {
+         0% { width: 0; }
+         80%, 100% { width: 100%; }
+      }
+      
+      /* PROGRESS BAR - RESPONSIVE */
+      #progress-container {
+         width: 100%;
+         height: 5px;
+         background: #ddd;
+         position: fixed;
+         top: 0;
+         left: 0;
+         display: none;
+         z-index: 9999;
+      }
+      
+      #progress-bar {
+         width: 0%;
+         height: 5px;
+         background: green;
+         transition: width 0.5s ease;
+      }
+      
+      /* MEDIA QUERIES */
+      @media (max-width: 768px) {
+         .menubar ul {
+            gap: 1rem;
+         }
+         
+         .menubar a {
+            font-size: 9px;
+         }
+         
+         .menubar .img {
+            position: static;
+            margin: 0 auto 10px;
+         }
+         
+         .slide-container {
+            height: 300px;
+         }
+         
+         span.next, span.prev {
+            font-size: 20px;
+            padding: 8px 12px;
+         }
+         
+         .container2, .appointment, .help-form {
+            width: 95%;
+         }
+         
+         .p p {
+            font-size: 24px;
+         }
+         
+         .results {
+            flex-direction: column;
+            align-items: center;
+         }
+         
+         .results button {
+            width: 100%;
+            max-width: 200px;
+         }
+         
+         .dev-info {
+            flex-direction: column;
+         }
+         
+         .dev-info img {
+            max-width: 100%;
+         }
+      }
+      
+      @media (max-width: 480px) {
+         .menubar ul {
+            flex-direction: column;
+            gap: 0.5rem;
+         }
+         
+         .slide-container {
+            height: 250px;
+         }
+         
+         .container2 input[name=symptoms],
+         .container2 input[name=name],
+         .appointment input,
+         .help-form input {
+            max-width: 100%;
+         }
+         
+         .popup, .popup1, .popup2, .popup3, .popup4, .popup5 {
+            width: 95%;
+            padding: 20px 15px;
+         }
+      }
+
+    footer {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: #ecf0f1;
+      margin-top: 60px;
+      border-top: 3px solid #00d4ff;
+      position: relative;
+      overflow: hidden;
+   }
+
+   /* Animated background pattern */
+   footer::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+         radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+         radial-gradient(circle at 80% 80%, rgba(102, 126, 234, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+   }
+
+   .footer-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 60px 20px 40px;
+      position: relative;
+      z-index: 1;
+   }
+
+   .footer-section {
+      animation: fadeInUp 0.8s ease forwards;
+      opacity: 0;
+   }
+
+   .footer-section:nth-child(1) { animation-delay: 0.1s; }
+   .footer-section:nth-child(2) { animation-delay: 0.2s; }
+   .footer-section:nth-child(3) { animation-delay: 0.3s; }
+   .footer-section:nth-child(4) { animation-delay: 0.4s; }
+   .footer-section:nth-child(5) { animation-delay: 0.5s; }
+
+   @keyframes fadeInUp {
+      from {
+         opacity: 0;
+         transform: translateY(30px);
+      }
+      to {
+         opacity: 1;
+         transform: translateY(0);
+      }
+   }
+
+   /* About Section */
+   .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+   }
+
+   .footer-logo i {
+      font-size: 32px;
+      color: #00d4ff;
+      transition: all 0.3s ease;
+   }
+
+   .footer-logo h3 {
+      font-size: 24px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #00d4ff, #667eea);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+   }
+
+   .footer-about p {
+      line-height: 1.8;
+      color: #bdc3c7;
+      font-size: 14px;
+      margin: 15px 0;
+   }
+
+   .footer-rating {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 15px;
+   }
+
+   .stars {
+      font-size: 18px;
+      color: #f1c40f;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+   }
+
+   .rating-text {
+      font-size: 12px;
+      color: #95a5a6;
+   }
+
+   /* Links & Services Sections */
+   .footer-section h4 {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #00d4ff;
+      position: relative;
+      padding-bottom: 10px;
+   }
+
+   .footer-section h4::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 30px;
+      height: 2px;
+      background: linear-gradient(90deg, #00d4ff, #667eea);
+      border-radius: 10px;
+   }
+
+   .footer-section ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+   }
+
+   .footer-section ul li {
+      transition: all 0.3s ease;
+   }
+
+   .footer-section ul li a {
+      color: #bdc3c7;
+      text-decoration: none;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+   }
+
+   .footer-section ul li a::before {
+      content: '→';
+      opacity: 0;
+      transform: translateX(-10px);
+      transition: all 0.3s ease;
+   }
+
+   .footer-section ul li a:hover {
+      color: #00d4ff;
+      transform: translateX(5px);
+   }
+
+   .footer-section ul li a:hover::before {
+      opacity: 1;
+      transform: translateX(0);
+   }
+
+   /* Contact Section */
+   .contact-item {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 15px;
+      align-items: flex-start;
+   }
+
+   .contact-item i {
+      color: #00d4ff;
+      font-size: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+   }
+
+   .contact-item p {
+      color: #bdc3c7;
+      font-size: 14px;
+      line-height: 1.6;
+   }
+
+   .contact-item a {
+      color: #00d4ff;
+      text-decoration: none;
+      transition: all 0.3s ease;
+   }
+
+   .contact-item a:hover {
+      color: #667eea;
+      text-decoration: underline;
+   }
+
+   /* Social Links */
+   .social-links {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+   }
+
+   .social-icon {
+      width: 45px;
+      height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(0, 212, 255, 0.1);
+      border: 2px solid #00d4ff;
+      color: #00d4ff;
+      text-decoration: none;
+      font-size: 18px;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      position: relative;
+      overflow: hidden;
+   }
+
+   .social-icon::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      z-index: -1;
+   }
+
+   .social-icon.facebook::before { background: #3b5998; }
+   .social-icon.twitter::before { background: #1da1f2; }
+   .social-icon.instagram::before { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+   .social-icon.linkedin::before { background: #0077b5; }
+   .social-icon.github::before { background: #333; }
+   .social-icon.whatsapp::before { background: #25d366; }
+   .social-icon.youtube::before { background: #ff0000; }
+
+   .social-icon:hover {
+      transform: translateY(-5px) scale(1.15);
+      border-color: transparent;
+   }
+
+   .social-icon:hover::before {
+      left: 0;
+   }
+
+   .social-icon:hover {
+      color: white;
+   }
+
+   /* Footer Bottom */
+   .footer-bottom {
+      background: rgba(0, 0, 0, 0.3);
+      border-top: 1px solid rgba(0, 212, 255, 0.2);
+      padding: 30px 20px;
+      position: relative;
+      z-index: 1;
+   }
+
+   .footer-bottom-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+   }
+
+   .footer-bottom-content p {
+      color: #95a5a6;
+      font-size: 14px;
+      margin: 0;
+   }
+
+   .footer-bottom-links {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+   }
+
+   .footer-bottom-links a {
+      color: #bdc3c7;
+      text-decoration: none;
+      font-size: 13px;
+      transition: all 0.3s ease;
+   }
+
+   .footer-bottom-links a:hover {
+      color: #00d4ff;
+      text-decoration: underline;
+   }
+
+   .footer-bottom-links span {
+      color: #7f8c8d;
+   }
+
+   /* Scroll to Top Button */
+   .scroll-top-btn {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00d4ff, #667eea);
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+      transition: all 0.3s ease;
+      animation: pulse-button 2s infinite;
+   }
+
+   .scroll-top-btn.show {
+      display: flex;
+   }
+
+   .scroll-top-btn:hover {
+      transform: translateY(-3px) scale(1.1);
+      box-shadow: 0 8px 30px rgba(0, 212, 255, 0.6);
+   }
+
+   .scroll-top-btn:active {
+      transform: translateY(0) scale(0.98);
+   }
+
+   @keyframes pulse-button {
+      0%, 100% { box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4); }
+      50% { box-shadow: 0 5px 30px rgba(0, 212, 255, 0.8); }
+   }
+
+   /*RESPONSIVE DESIGN*/
+
+   @media (max-width: 768px) {
+      .footer-container {
+         grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+         gap: 30px;
+         padding: 40px 15px;
+      }
+
+      .footer-section h4 {
+         font-size: 16px;
+      }
+
+      .footer-section ul li a {
+         font-size: 13px;
+      }
+
+      .footer-bottom-content {
+         flex-direction: column;
+         text-align: center;
+      }
+
+      .footer-bottom-links {
+         justify-content: center;
+      }
+
+      .social-links {
+         justify-content: center;
+      }
+
+      .social-icon {
+         width: 40px;
+         height: 40px;
+         font-size: 16px;
+      }
+   }
+
+   @media (max-width: 480px) {
+      .footer-container {
+         grid-template-columns: 1fr;
+         gap: 25px;
+         padding: 30px 10px;
+      }
+
+      .footer-logo h3 {
+         font-size: 20px;
+      }
+
+      .footer-about p {
+         font-size: 13px;
+      }
+
+      .footer-bottom-content {
+         flex-direction: column;
+         gap: 15px;
+      }
+
+      .footer-bottom-content p {
+         font-size: 12px;
+      }
+
+      .footer-bottom-links {
+         font-size: 12px;
+         gap: 10px;
+      }
+
+      .social-icon {
+         width: 38px;
+         height: 38px;
+         font-size: 15px;
+      }
+
+      .scroll-top-btn {
+         width: 40px;
+         height: 40px;
+         font-size: 16px;
+      }
+   }   
+   </style>
+
+     <script>
+      function closeFlash() {
+          document.getElementById("flash-message").style.display = "none";
+      }
+      function Hello(){
+        alert("Input Symptoms To Continue. Diagnosis only takes a minute")
+      }
+  </script>
+   </head>
+<body>
+   {% with messages = get_flashed_messages() %}
+   {% if messages %}
+      <div id="flash-message" class="flash-container">
+          <p>{% for message in messages %}{{ message }}<br>{% endfor %}</p>
+          <button onclick="closeFlash()">OK</button>
+   {% endif %}
+  {% endwith %}
+   </div>
+   <header>
+      <div class="menubar">
+         <nav>
+         <ul>
+            <li><a href="{{ url_for('admin.dashboard') }}" ><i class="fa-solid fa-hospital fa-2xl" style="color: #000000;"></i></i></a></li>
+            <li><a  class="active" href="{{ url_for('patient.index') }}">AI DOC</a></li> 
+            <li><a href="{{ url_for('doctor.dashboard') }}" target="_self" class="rest">Doc Assistant</a></li>
+            <li><a href="{{ url_for('main.contacts') }}" target="_self" class="rest">Contacts</a></li>
+            <li><a href="{{ url_for('main.location') }}" target="_self" class="rest">About us</a></li>
+            <li><a href="{{ url_for('main.developer') }}" target="_self" class="rest">Developer</a></li>
+            <li><a href="/help" target="_self" class="rest">Help</a></li>
+            <li>
+               {% if 'username' in session %}
+                  <a href="{{ url_for('auth.logout') }}" class="rest">Logout</a>
+               {% else %}
+                  <a href="{{ url_for('auth.login') }}" class="rest">Login</a>
+               {% endif %}
+            </li>
+         </ul>
+         </nav>
+      </div>
+   </header>
+   
+      <p style="margin-top: 10px; font-size: 25px; color: black; font-weight: bolder;"><marquee>{% block p %}AI Is The Future of Healthcare{% endblock %}</marquee></p>
+   {% block content %}
+   <div class="containter">
+   <div class="slide-container">
+      <div class="slides">
+         <img src="{{url_for('static',filename='img/icons/card1.jpg')}}" alt="Image" class="active">
+         <img src="{{url_for('static',filename='img/icons/card2.png')}}"  alt="Image">
+         <img src="{{url_for('static',filename='img/icons/card3.jpg')}}"  alt="Image">
+         <img src="{{url_for('static',filename='img/icons/card4.png')}}"  alt="Image">
+         <img src="{{url_for('static',filename='img/icons/card5.jpg')}}"  alt="Image">
+         <img src="{{url_for('static',filename='img/icons/card6.jpeg')}}"  alt="Image">
+      </div>
+      </div>
+      
+      <div class="buttons">
+         <span class="next">&#10095;</span>
+         <span class="prev">&#10094;</span>
+      </div>
+        
+       </div>
+   </div>
+
+   {% endblock %}
+   <script type="text/javascript">
+      //accessing images
+      let slideImages=document.querySelectorAll('.slides img');
+      //accessing prev and next buttons
+      let next=document.querySelector('.next');
+      let prev=document.querySelector('.prev');
+
+      var counter=0;
+      //code for button next
+
+      next.addEventListener('click', slideNext);
+      function slideNext(){
+         slideImages[counter].style.animation='next1 0.5s ease-in forwards';
+         if(counter>=slideImages.length-1){
+            counter=0;
+         }
+         else{
+            counter++;
+         }
+         slideImages[counter].style.animation='next2 0.5s ease-in forwards';
+
+      }
+
+      //code for button prev
+      prev.addEventListener('click', slidePrev);
+      function slidePrev(){
+         slideImages[counter].style.animation='prev1 0.5s ease-in forwards';
+         if(counter==0){
+            counter=slideImages.length-1;
+         }
+         else{
+            counter--;
+         }
+         slideImages[counter].style.animation='prev2 0.5s ease-in forwards';
+
+      }
+      //auto slider
+      function autoSliding(){
+         deleteInterval=setInterval(timer,1500);
+         function timer(){
+            slideNext();
+         }
+      }
+      autoSliding();
+
+      //stopping autoslider on mouse over
+      const container=document.querySelector('.slide-container');
+      container.addEventListener('mouseover',function(){
+         clearInterval(deleteInterval);
+      });
+
+      //resume autosliding
+      container.addEventListener('mouseout',autoSliding);
+   </script>
+{% if predicted_disease %}
+<div class="p">
+<p>AI DOC Results</p>
+</div>
+<div class="results">
+    <button class="dis" onclick="openPopup1()">Disease</button>
+    <button class="desr" onclick="openPopup2()">Description</button>
+    <button class="prec" onclick="openPopup()">Precaution</button>
+    <button class="work" onclick="openPopup3()">Workout</button>
+    <button class="med" onclick="openPopup4()">Medication</button>
+    <button class="diet" onclick="openPopup5()">Diet</button>
+   </div>
+   <div class="print">
+      <p style="text-align: center; display: flex; gap: 0.5rem;">
+      <a href="{{ url_for('medical_test.Mine') }}"><button>Print</button></a> 
+      <a href="/appointment"><button style="width: fit-content;">Appointment</button></a>
+       </P>
+  </div>
+{% else %}
+
+   <!-- Progress Bar Overlay -->
+<div class="progress-overlay" id="progressOverlay">
+   <div class="progress-container">
+      <div class="progress-icon">
+         <i class="fa-solid fa-microscope" style="color: #4CAF50;"></i>
+      </div>
+      <div class="progress-title">Analyzing Symptoms</div>
+      <div class="progress-subtitle">AI is processing your medical data</div>
+      
+      <div class="progress-bar-wrapper">
+         <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
+      </div>
+      
+      <div class="progress-percentage" id="progressPercentage">0%</div>
+      <div class="progress-status" id="progressStatus">
+         Initializing<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>
+      </div>
+   </div>
+</div>
+  
+
+{% endif %}
+
+<footer class="footer">
+   <div class="footer-container">
+
+      <div class="footer-section footer-about">
+         <div class="footer-logo">
+            <i class="fas fa-hospital"></i>
+            <h3>HealthCareAI</h3>
+         </div>
+         <p>Revolutionizing healthcare with AI-powered diagnosis and medical assistance. Your health is our priority.</p>
+         <div class="footer-rating">
+            <span class="stars">★★★★★</span>
+            <span class="rating-text">4.9/5 - Trusted by 10K+ users</span>
+         </div>
+      </div>
+
+      <div class="footer-section footer-links">
+         <h4>Quick Links</h4>
+         <ul>
+            <li><a href="{{ url_for('patient.index') }}">AI Doctor</a></li>
+            <li><a href="{{ url_for('doctor.dashboard') }}">Doctor Portal</a></li>
+            <li><a href="{{ url_for('main.contacts') }}">Contact Us</a></li>
+            <li><a href="{{ url_for('main.location') }}">Locations</a></li>
+            <li><a href="/help">Help & Support</a></li>
+         </ul>
+      </div>
+
+      <div class="footer-section footer-services">
+         <h4>Services</h4>
+         <ul>
+            <li><a href="{{ url_for('medical_test.predict') }}">Disease Prediction</a></li>
+            <li><a href="{{ url_for('doctor.TestDiabetes') }}">Diabetes Test</a></li>
+            <li><a href="{{ url_for('doctor.TestHeart') }}">Heart Disease Test</a></li>
+            <li><a href="{{ url_for('doctor.TestKidney') }}">Kidney Test</a></li>
+            <li><a href="/appointment">Book Appointment</a></li>
+         </ul>
+      </div>
+
+      <div class="footer-section footer-contact">
+         <h4>Contact Info</h4>
+         <div class="contact-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <p>123 Medical Center, Health City<br>Country</p>
+         </div>
+         <div class="contact-item">
+            <i class="fas fa-phone"></i>
+            <p><a href="tel:+254714871641">+ 254(714)871641</a></p>
+         </div>
+         <div class="contact-item">
+            <i class="fas fa-envelope"></i>
+            <p><a href="mailto:kennedykioko435@gmail.com">info@healthcareai.com</a></p>
+         </div>
+      </div>
+
+      <div class="footer-section footer-social">
+         <h4>Follow Us</h4>
+         <div class="social-links">
+            <a href="https://www.facebook.com/healthcareai" target="_blank" class="social-icon facebook" title="Facebook">
+               <i class="fab fa-facebook-f"></i>
+            </a>
+            <a href="https://www.x.com/lul_prof" target="_blank" class="social-icon twitter" title="Twitter/X">
+               <i class="fab fa-x-twitter"></i>
+            </a>
+            <a href="https://www.instagram.com/lul__prof" target="_blank" class="social-icon instagram" title="Instagram">
+               <i class="fab fa-instagram"></i>
+            </a>
+            <a href="https://www.linkedin.com/company/healthcareai" target="_blank" class="social-icon linkedin" title="LinkedIn">
+               <i class="fab fa-linkedin-in"></i>
+            </a>
+            <a href="https://github.com/Rayz11" target="_blank" class="social-icon github" title="GitHub">
+               <i class="fab fa-github"></i>
+            </a>
+            <a href="https://wa.me/+254714871641" target="_blank" class="social-icon whatsapp" title="WhatsApp">
+               <i class="fab fa-whatsapp"></i>
+            </a>
+            <a href="https://www.youtube.com/@Rayztech-cdn" target="_blank" class="social-icon youtube" title="YouTube">
+               <i class="fab fa-youtube"></i>
+            </a>
+         </div>
+      </div>
+   </div>
+
+   <div class="footer-bottom">
+      <div class="footer-bottom-content">
+         <p>&copy; 2025 HealthCareAI. All rights reserved.</p>
+         <div class="footer-bottom-links">
+            <a href="#privacy">Privacy Policy</a>
+            <span>•</span>
+            <a href="#terms">Terms & Conditions</a>
+            <span>•</span>
+            <a href="#disclaimer">Medical Disclaimer</a>
+         </div>
+      </div>
+      <div class="footer-scroll-top">
+         <button id="scrollTopBtn" class="scroll-top-btn">
+            <i class="fas fa-arrow-up"></i>
+         </button>
+      </div>
+   </div>
+</footer>
+
+</body>
+<div class="popup" id="popup">
+<p>
+   <ol>  
+      {% for i in dis_prec %}
+         <li>{{i}} </li>
+         {% endfor %}
+   </ol>
+  <button type="button" onclick="closePopup()">OK</button>
+</p>
+</div>   
+
+<div class="popup1" id="popup1">
+    <p>
+       {{ predicted_disease }}
+        <button type="button" onclick="closePopup1()">OK</button>
+    </p>
+    </div>    
+
+<div class="popup2" id="popup2">
+    <p>
+       {{dis_descr}}
+       <button type="button" onclick="closePopup2()">OK</button>
+    </p>
+    </div>   
+
+<div class="popup3" id="popup3">
+   <p>
+      <ol>  
+         {% for i in dis_work %}
+            <li>{{i}} </li>
+            {% endfor %}
+      </ol>
+      <button type="button" onclick="closePopup3()">OK</button>
+   </p>
+</div>   
+
+<div class="popup4" id="popup4">
+   <p>
+      <ol>  
+         {% for i in dis_med %}
+           <li>{{i}} </li>
+              {% endfor %}
+      </ol>
+     <button type="button" onclick="closePopup4()">OK</button>
+   </p>
+</div>   
+ 
+<div class="popup5" id="popup5">
+   <p>
+      <ol>  
+          {% for i in dis_diet %}
+               <li>{{i}} </li>
+                  {% endfor %}
+      </ol>
+      <button type="button" onclick="closePopup5()">OK</button>
+   </p>
+</div>   
+
+<script>
+let popup=document.getElementById("popup");
+
+function openPopup(){
+    popup.classList.add("open-popup");
+}
+function closePopup(){
+    popup.classList.remove("open-popup");
+}
+
+//disease
+
+let popup1=document.getElementById("popup1");
+
+
+function openPopup1(){
+    popup1.classList.add("open-popup1");
+}
+function closePopup1(){
+    popup1.classList.remove("open-popup1");
+}
+
+//description
+let popup2=document.getElementById("popup2");
+
+
+function openPopup2(){
+    popup2.classList.add("open-popup2");
+}
+function closePopup2(){
+    popup2.classList.remove("open-popup2");
+}
+
+//workout
+let popup3=document.getElementById("popup3");
+
+
+function openPopup3(){
+    popup3.classList.add("open-popup3");
+}
+function closePopup3(){
+    popup3.classList.remove("open-popup3");
+}
+
+
+
+//medicine
+let popup4=document.getElementById("popup4");
+
+
+function openPopup4(){
+    popup4.classList.add("open-popup4");
+}
+function closePopup4(){
+    popup4.classList.remove("open-popup4");
+}
+
+
+//Diet
+let popup5=document.getElementById("popup5");
+
+
+function openPopup5(){
+    popup5.classList.add("open-popup5");
+}
+function closePopup5(){
+    popup5.classList.remove("open-popup5");
+}
+
+document.getElementById('diagnosisForm').addEventListener('submit', function(e) {
+      //progress overlay
+      const overlay = document.getElementById('progressOverlay');
+      overlay.classList.add('active');
+      
+      // Simulate progress
+      let progress = 0;
+      const progressBar = document.getElementById('progressBarFill');
+      const progressPercentage = document.getElementById('progressPercentage');
+      const progressStatus = document.getElementById('progressStatus');
+      
+      const stages = [
+         { percent: 20, text: 'Collecting symptoms data' },
+         { percent: 40, text: 'Running AI analysis' },
+         { percent: 60, text: 'Comparing with medical database' },
+         { percent: 80, text: 'Generating diagnosis' },
+         { percent: 95, text: 'Finalizing results' }
+      ];
+      
+      let currentStage = 0;
+      
+      const interval = setInterval(() => {
+         if (currentStage < stages.length) {
+            progress = stages[currentStage].percent;
+            progressBar.style.width = progress + '%';
+            progressPercentage.textContent = progress + '%';
+            progressStatus.innerHTML = stages[currentStage].text + '<span class="loading-dots"><span>.</span><span>.</span><span>.</span></span>';
+            currentStage++;
+         } else {
+            clearInterval(interval);
+         }
+      }, 600);
+      
+      
+   });
+
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+   anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+         target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+         });
+      }
+   });
+});
+
+</script>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+
+</html>
